@@ -26,8 +26,7 @@ public class CassandraTestResource implements QuarkusTestResourceLifecycleManage
 
     static DockerImageName dockerImageName = DockerImageName.parse("cassandra:3.11.10");
     static CassandraContainer<?> cassandraContainer = new CassandraContainer<>(dockerImageName)
-            .withExposedPorts(9042)
-            .withInitScript("cql/load.cql");
+            .withExposedPorts(9042);
 
     @Override
     public Map<String, String> start() {
