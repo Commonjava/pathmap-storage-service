@@ -19,9 +19,6 @@ import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import org.testcontainers.containers.CassandraContainer;
 import org.testcontainers.utility.DockerImageName;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,31 +26,12 @@ public class CassandraTestResource implements QuarkusTestResourceLifecycleManage
 
     static DockerImageName dockerImageName = DockerImageName.parse("cassandra:3.11.10");
     static CassandraContainer<?> cassandraContainer = new CassandraContainer<>(dockerImageName)
-            .withExposedPorts(9042);
+            .withExposedPorts(9042)
+            .withInitScript("cql/load.cql");
 
     @Override
     public Map<String, String> start() {
         cassandraContainer.start();
-
-        // Load CQL script if it exists
-        try {
-            String scriptPath = "src/test/resources/cql/load.cql";
-            if (Files.exists(Paths.get(scriptPath))) {
-                String cqlScript = Files.readString(Paths.get(scriptPath)).trim();
-                if (!cqlScript.isEmpty()) {
-                    // Split by semicolon and execute each statement
-                    String[] statements = cqlScript.split(";");
-                    for (String statement : statements) {
-                        String trimmed = statement.trim();
-                        if (!trimmed.isEmpty() && !trimmed.startsWith("--") && !trimmed.startsWith("//")) {
-                            cassandraContainer.getSession().execute(trimmed);
-                        }
-                    }
-                }
-            }
-        } catch (IOException e) {
-            // Script loading is optional, continue without it
-        }
 
         HashMap<String, String> map = new HashMap<>();
         map.put("cassandra.host", cassandraContainer.getHost());
