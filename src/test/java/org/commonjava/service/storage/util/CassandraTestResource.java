@@ -25,16 +25,15 @@ import java.util.Map;
 public class CassandraTestResource implements QuarkusTestResourceLifecycleManager {
 
     static DockerImageName dockerImageName = DockerImageName.parse("cassandra:3.11.10");
-    static CassandraContainer<?> cassandraContainer = new CassandraContainer<>(dockerImageName)
-            .withExposedPorts(9042);
+    static CassandraContainer<?> cassandraContainer = new CassandraContainer<>(dockerImageName);
 
     @Override
     public Map<String, String> start() {
         cassandraContainer.start();
 
         HashMap<String, String> map = new HashMap<>();
-        map.put("cassandra.host", cassandraContainer.getHost());
-        map.put("cassandra.port", String.valueOf(cassandraContainer.getMappedPort(9042)));
+        map.put("cassandra.host", cassandraContainer.getContactPoint().getHostName());
+        map.put("cassandra.port", String.valueOf(cassandraContainer.getContactPoint().getPort()));
         map.put("cassandra.user", cassandraContainer.getUsername());
         map.put("cassandra.pass", cassandraContainer.getPassword());
         return map;
