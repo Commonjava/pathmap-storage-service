@@ -18,6 +18,7 @@ package org.commonjava.service.storage;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import org.commonjava.service.storage.util.CassandraTestResource;
 import org.commonjava.service.storage.util.LocalStackTestResource;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -32,6 +33,7 @@ import static org.commonjava.service.storage.jaxrs.StorageResource.API_BASE;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
+@QuarkusTestResource(CassandraTestResource.class)
 @QuarkusTestResource(LocalStackTestResource.class)
 public class S3StorageIT
                 extends StorageIT

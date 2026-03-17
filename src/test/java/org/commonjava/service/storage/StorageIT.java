@@ -15,8 +15,10 @@
  */
 package org.commonjava.service.storage;
 
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import org.apache.commons.io.IOUtils;
+import org.commonjava.service.storage.util.CassandraTestResource;
 import org.commonjava.storage.pathmapped.core.PathMappedFileManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 
+@QuarkusTestResource(CassandraTestResource.class)
 public abstract class StorageIT
 {
     protected final String PATH = "io/quarkus/quarkus-junit5/quarkus-junit5-1.12.0.Final.jar";
@@ -45,27 +48,18 @@ public abstract class StorageIT
     public static void init() throws Exception
     {
         /*
-         * The reason I dropped embedded cassandra:
-         * Previously I use 'cassandra-unit' which is great because we can run the unit tests both
-         * by mvn command and in IDEA. Unfortunately, after upgrading to Quarkus 3.x, there is a
-         * dependence change, and it breaks the embedded cassandra.
+         * Now using testcontainers for Cassandra which supports Java 17.
+         * The CassandraTestResource starts/stops the container automatically.
+         * Tests can now be run both from mvn and directly in IDEA.
          *
-         * Because of that, I moved to cassandra-maven-plugin in pom.xml. It works well with Quarkus 3
-         * to start/stop cassandra. But I have to move Junit tests to integration tests because
-         * this plugin works for integration phase only. The test classes are refactored as '*IT.java'.
-         * The downside is that we can not run the IT tests in IDEA by simply clicking the 'Run'.
-         * We need to do from command line as 'mvn verify'. Or we run 'mvn cassandra:start' beforehand
-         * then run IT tests in IDEA.
-         *
-         * ruhan Feb 9, 2024
+         * Updated for Java 17 migration, March 2026
          */
-        //EmbeddedCassandraServerHelper.startEmbeddedCassandra();
     }
 
     @AfterAll
     public static void stop() throws Exception
     {
-        //EmbeddedCassandraServerHelper.cleanEmbeddedCassandra();
+        // Cleanup handled by CassandraTestResource
     }
 
     @BeforeEach

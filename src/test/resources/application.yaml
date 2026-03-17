@@ -32,11 +32,8 @@ quarkus:
     swagger-ui:
         always-include: true
 
+# Cassandra configuration is provided by CassandraTestResource at runtime
 cassandra:
-    host: localhost
-    port: 9942
-    user: cassandra
-    pass: cassandra
     keyspace: indystorage
 
 storage:

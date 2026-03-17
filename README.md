@@ -10,7 +10,7 @@ Users r/w the files via REST api. Multiple users can r/w same file without affec
 The concurrent r/w is no surprise when you run a standalone service which only concerns one node. The most significant fact lies on the 'cluster' mode. You can deploy it on a Cloud platform, such as k8s or Openshift, and scale up to as many nodes as you want. The concurrent r/w promise still hold. On cluster mode, all nodes share the same persistent volume and connect to the same Cassandra as the backend DB. 
 
 ## Prerequisite
-1. jdk11
+1. jdk17
 2. mvn 3.6.2+
 
 ## Prerequisite for debugging in local
