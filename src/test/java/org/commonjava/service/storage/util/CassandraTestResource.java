@@ -32,8 +32,9 @@ public class CassandraTestResource implements QuarkusTestResourceLifecycleManage
         cassandraContainer.start();
 
         HashMap<String, String> map = new HashMap<>();
-        map.put("cassandra.host", cassandraContainer.getContactPoint().getHostName());
-        map.put("cassandra.port", String.valueOf(cassandraContainer.getContactPoint().getPort()));
+        // Use 127.0.0.1 instead of localhost to avoid IPv6 issues
+        map.put("cassandra.host", "127.0.0.1");
+        map.put("cassandra.port", String.valueOf(cassandraContainer.getFirstMappedPort()));
         map.put("cassandra.user", cassandraContainer.getUsername());
         map.put("cassandra.pass", cassandraContainer.getPassword());
         return map;
