@@ -15,6 +15,8 @@
  */
 package org.commonjava.service.storage.util;
 
+import com.datastax.driver.core.Cluster;
+import com.datastax.driver.core.Session;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import org.testcontainers.containers.CassandraContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -31,12 +33,36 @@ public class CassandraTestResource implements QuarkusTestResourceLifecycleManage
     public Map<String, String> start() {
         cassandraContainer.start();
 
+        // Wait for Cassandra to be truly ready by attempting to connect
+        waitForCassandraToBeReady();
+
         HashMap<String, String> map = new HashMap<>();
         map.put("cassandra.host", cassandraContainer.getHost());
         map.put("cassandra.port", String.valueOf(cassandraContainer.getMappedPort(9042)));
         map.put("cassandra.user", cassandraContainer.getUsername());
         map.put("cassandra.pass", cassandraContainer.getPassword());
         return map;
+    }
+
+    private void waitForCassandraToBeReady() {
+        int maxAttempts = 30;
+        for (int i = 0; i < maxAttempts; i++) {
+            try (Cluster cluster = cassandraContainer.getCluster();
+                 Session session = cluster.connect()) {
+                // Successfully connected
+                return;
+            } catch (Exception e) {
+                if (i == maxAttempts - 1) {
+                    throw new RuntimeException("Cassandra did not become ready in time", e);
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Interrupted while waiting for Cassandra", ie);
+                }
+            }
+        }
     }
 
     @Override
